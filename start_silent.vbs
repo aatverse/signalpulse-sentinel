@@ -1,24 +1,31 @@
-' SignalPulse Silent Launcher (runs completely hidden with no console window)
+' Silent Windows launcher: delegates directly to pythonw launcher.py
 Option Explicit
-Dim fso, shell, dir, bat, ret, logFile
+Dim fso, shell, dir, scriptPath, ok
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set shell = CreateObject("WScript.Shell")
-
 dir = fso.GetParentFolderName(WScript.ScriptFullName)
-bat = dir & "\start.bat"
+scriptPath = dir & "\launcher.py"
 
-If Not fso.FileExists(bat) Then
-    MsgBox "Could not find start.bat next to start_silent.vbs." & vbCrLf & "Folder: " & dir, vbCritical, "SignalPulse"
+If Not fso.FileExists(scriptPath) Then
+    MsgBox "Could not find launcher.py in:" & vbCrLf & dir, vbCritical, "SignalPulse"
     WScript.Quit 1
 End If
 
 shell.CurrentDirectory = dir
-' Using CurrentDirectory avoids cmd.exe /c double-quote stripping bugs on paths with spaces
-ret = shell.Run("cmd.exe /c start.bat silent", 0, True)
+ok = False
 
-If ret <> 0 Then
-    logFile = dir & "\data\signalpulse.log"
-    MsgBox "SignalPulse failed to start silently." & vbCrLf & vbCrLf & _
-           "Check log: " & logFile & vbCrLf & _
-           "Or run start.bat in cmd to see the error.", vbCritical, "SignalPulse"
+On Error Resume Next
+shell.Run "pythonw " & Chr(34) & scriptPath & Chr(34), 0, False
+If Err.Number = 0 Then
+    ok = True
+Else
+    Err.Clear
+    shell.Run "pyw -3 " & Chr(34) & scriptPath & Chr(34), 0, False
+    If Err.Number = 0 Then ok = True
+End If
+On Error GoTo 0
+
+If Not ok Then
+    MsgBox "Could not start Python (pythonw/pyw not found). Please run install_autostart.bat or install Python 3.10+ from python.org.", vbCritical, "SignalPulse"
+    WScript.Quit 1
 End If

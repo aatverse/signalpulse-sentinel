@@ -1,5 +1,19 @@
 @echo off
-title Stop SignalPulse
-echo Stopping SignalPulse on port 8080...
-powershell -NoProfile -Command "$conns = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue; if ($conns) { $pids = $conns | Select-Object -ExpandProperty OwningProcess -Unique; foreach ($p in $pids) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue; Write-Host ('Stopped SignalPulse (PID ' + $p + ')') } } else { Write-Host 'SignalPulse is not currently running.' }"
+cd /d "%~dp0"
+where python >nul 2>nul
+if not errorlevel 1 goto run_python
+where py >nul 2>nul
+if not errorlevel 1 goto run_py
+echo Python 3 was not found.
+pause
+exit /b 1
+
+:run_python
+python launcher.py --stop
 timeout /t 2 >nul
+exit /b 0
+
+:run_py
+py -3 launcher.py --stop
+timeout /t 2 >nul
+exit /b 0
