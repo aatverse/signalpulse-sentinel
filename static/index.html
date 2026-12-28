@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalPulse — Real-Time Tech, AI &amp; Cyber Sentinel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311161e'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2310b981'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2310b981' stroke-width='2' opacity='0.5'/%3E%3C/svg%3E" />
+  <meta name="description" content="Real-time AI, Cybersecurity, Robotics, and Quantum news sentinel with green-to-red severity alerts, story clustering, and click-to-summarize verified sources." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="pulse-ring"></span>
+          <span class="pulse-core"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">SignalPulse</h1>
+          <p class="brand-sub">AI · Cybersecurity · Robotics · Quantum Wire</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="stream-status" class="status-pill" title="Real-time alert stream status">
+          <span class="dot"></span>
+          <span class="label">Connecting…</span>
+        </span>
+        <span id="engine-status" class="mono-pill" title="Triage & summary engine">Zero-key mode</span>
+        <button id="btn-browser-notify" class="btn btn-ghost" type="button" title="Enable OS / browser push notifications">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="btn-label">Alerts</span>
+        </button>
+        <button id="btn-sources" class="btn btn-ghost" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+          <span class="btn-label">Sources</span>
+          <span id="sources-count-badge" class="count-mini">0</span>
+        </button>
+        <button id="btn-settings" class="btn btn-ghost" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="btn-label">Channels</span>
+        </button>
+        <button id="btn-scan-now" class="btn btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Scan Now</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Severity Spectrum Filter Bar -->
+      <section class="severity-strip" aria-label="Severity breakdown">
+        <button class="sev-card sev-all active" data-severity="all" type="button" id="filter-sev-all">
+          <div class="sev-card-top">
+            <span class="sev-label">All Alerts</span>
+            <span class="sev-sub" id="stat-unread">0 unread</span>
+          </div>
+          <div class="sev-value" id="stat-total">0</div>
+        </button>
+        <button class="sev-card sev-red" data-severity="red" type="button" id="filter-sev-red">
+          <div class="sev-card-top">
+            <span class="sev-label"><span class="sev-dot red"></span>Critical</span>
+            <span class="sev-range mono">70–100</span>
+          </div>
+          <div class="sev-value" id="stat-red">0</div>
+        </button>
+        <button class="sev-card sev-yellow" data-severity="yellow" type="button" id="filter-sev-yellow">
+          <div class="sev-card-top">
+            <span class="sev-label"><span class="sev-dot yellow"></span>Notable</span>
+            <span class="sev-range mono">40–69</span>
+          </div>
+          <div class="sev-value" id="stat-yellow">0</div>
+        </button>
+        <button class="sev-card sev-green" data-severity="green" type="button" id="filter-sev-green">
+          <div class="sev-card-top">
+            <span class="sev-label"><span class="sev-dot green"></span>Watch</span>
+            <span class="sev-range mono">0–39</span>
+          </div>
+          <div class="sev-value" id="stat-green">0</div>
+        </button>
+      </section>
+
+      <!-- Legend / Spectrum Scale -->
+      <div class="spectrum-bar-row">
+        <span class="spectrum-caption">Severity spectrum</span>
+        <div class="spectrum-track" aria-hidden="true"></div>
+        <span class="spectrum-meta mono" id="last-sync-label">Waiting for first poll…</span>
+      </div>
+
+      <!-- Toolbar -->
+      <section class="toolbar" aria-label="Filter and search controls">
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search-input" type="search" placeholder="Search CVE, hack, OpenAI, quantum, robotics…" autocomplete="off" />
+        </div>
+
+        <div class="toolbar-controls">
+          <label class="toggle-chip">
+            <input id="toggle-corroborated" type="checkbox" />
+            <span>Corroborated (2+)</span>
+          </label>
+          <label class="toggle-chip">
+            <input id="toggle-unread" type="checkbox" />
+            <span>Unread only</span>
+          </label>
+          <select id="sort-select" class="select-control" aria-label="Sort stories">
+            <option value="latest">Sort: Latest</option>
+            <option value="score">Sort: Highest Severity</option>
+            <option value="sources">Sort: Most Sources</option>
+          </select>
+          <button id="btn-read-all" class="btn btn-quiet" type="button">Mark all read</button>
+        </div>
+      </section>
+
+      <!-- Category Tabs -->
+      <nav id="category-tabs" class="category-tabs" aria-label="Topic filter">
+        <button class="cat-tab active" data-category="all" type="button">All Topics</button>
+        <button class="cat-tab" data-category="cyber" type="button">Cybersecurity</button>
+        <button class="cat-tab" data-category="ai" type="button">AI</button>
+        <button class="cat-tab" data-category="robotics" type="button">Robotics</button>
+        <button class="cat-tab" data-category="quantum" type="button">Quantum</button>
+        <button class="cat-tab" data-category="tech" type="button">Big Tech</button>
+        <button class="cat-tab" data-category="india_tech" type="button">India Tech</button>
+        <button class="cat-tab" data-category="research" type="button">Research</button>
+        <button class="cat-tab" data-category="youtube" type="button">YouTube</button>
+      </nav>
+
+      <!-- Feed List -->
+      <section id="feed-list" class="feed-list" aria-live="polite" aria-label="Live news notifications">
+        <div class="empty-state">
+          <div class="spinner"></div>
+          <p>Polling live cybersecurity, AI, robotics, quantum &amp; tech sources…</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Detail & Summary Drawer -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <aside id="summary-drawer" class="drawer hidden" aria-label="Story summary and sources">
+    <div class="drawer-header">
+      <div class="drawer-badges" id="drawer-badges"></div>
+      <button id="drawer-close" class="icon-btn" type="button" aria-label="Close summary panel">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <h2 id="drawer-title" class="drawer-title"></h2>
+      <div id="drawer-meta" class="drawer-meta mono"></div>
+
+      <!-- Gradient Severity Meter -->
+      <div class="meter-box">
+        <div class="meter-top">
+          <span class="meter-label">Significance Score</span>
+          <span id="drawer-score-text" class="mono meter-value"></span>
+        </div>
+        <div class="meter-track">
+          <div id="drawer-meter-marker" class="meter-marker"></div>
+        </div>
+        <div class="meter-scale mono">
+          <span>Watch</span>
+          <span>Notable</span>
+          <span>Critical</span>
+        </div>
+      </div>
+
+      <!-- Signal Reasons -->
+      <div id="drawer-reasons" class="reasons-row"></div>
+
+      <!-- Grounded Summary Block -->
+      <section class="drawer-section">
+        <div class="section-head">
+          <h3>Executive Summary</h3>
+          <div class="section-head-actions">
+            <span id="drawer-summary-mode" class="mono-pill small"></span>
+            <button id="btn-resummarize" class="link-btn" type="button">Refresh</button>
+          </div>
+        </div>
+        <div id="drawer-summary-content" class="summary-content">
+          <div class="inline-loader"><div class="spinner small"></div> Reading source articles…</div>
+        </div>
+      </section>
+
+      <!-- Accurate Sources -->
+      <section class="drawer-section">
+        <div class="section-head">
+          <h3>Verified Sources (<span id="drawer-sources-count">0</span>)</h3>
+        </div>
+        <ul id="drawer-sources-list" class="sources-list"></ul>
+      </section>
+
+      <!-- Feedback -->
+      <section class="drawer-footer">
+        <span class="feedback-label">Was this severity right?</span>
+        <div class="feedback-buttons">
+          <button id="btn-fb-up" class="btn btn-quiet" type="button">👍 Spot on</button>
+          <button id="btn-fb-down" class="btn btn-quiet" type="button">👎 Too noisy</button>
+          <a id="drawer-open-link" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">Open original ↗</a>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Sources Modal -->
+  <div id="sources-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sources-modal-title">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="sources-modal-title">Monitored Sources</h2>
+          <p class="modal-sub">Tiered polling: Fast (2m) · Medium (10m) · Slow (4h). Toggle feeds or add any RSS / YouTube channel.</p>
+        </div>
+        <button class="icon-btn modal-close" data-close="sources-modal" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="add-source-form" class="add-source-form">
+        <input id="new-src-name" type="text" placeholder="Source name (e.g. AI Explained)" required />
+        <input id="new-src-url" type="text" placeholder="RSS URL or YouTube Channel ID (UC…)" required />
+        <select id="new-src-category" class="select-control">
+          <option value="ai">AI</option>
+          <option value="cyber">Cybersecurity</option>
+          <option value="robotics">Robotics</option>
+          <option value="quantum">Quantum</option>
+          <option value="tech">Big Tech</option>
+          <option value="india_tech">India Tech</option>
+          <option value="youtube">YouTube</option>
+          <option value="research">Research</option>
+        </select>
+        <select id="new-src-tier" class="select-control">
+          <option value="fast">Fast (2m)</option>
+          <option value="medium" selected>Medium (10m)</option>
+          <option value="slow">Slow (4h)</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Add Feed</button>
+      </form>
+
+      <div id="sources-table-wrap" class="sources-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- Channels & Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="settings-modal-title">Notification Channels &amp; AI Engine</h2>
+          <p class="modal-sub">Receive instant Green / Yellow / Red alerts on your phone, Discord, or Telegram.</p>
+        </div>
+        <button class="icon-btn modal-close" data-close="settings-modal" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="settings-form" class="settings-form">
+        <div class="form-row">
+          <label for="set-push-min">Minimum severity for external push</label>
+          <select id="set-push-min" class="select-control">
+            <option value="red">🔴 Critical only (Red · 70+)</option>
+            <option value="yellow">🟡 Notable &amp; Critical (Yellow/Red · 40+)</option>
+            <option value="green">🟢 Everything (Green/Yellow/Red)</option>
+          </select>
+        </div>
+
+        <div class="channel-block">
+          <div class="channel-head">
+            <h4>Web Dashboard (Live SSE)</h4>
+            <button type="button" class="btn btn-quiet btn-test" data-channel="web">Send test alert</button>
+          </div>
+          <p class="channel-note">Instant toast alerts inside this tab + optional browser OS notifications.</p>
+        </div>
+
+        <div class="channel-block">
+          <div class="channel-head">
+            <h4>ntfy.sh Mobile Push <span class="mono-pill small">Easiest</span></h4>
+            <button type="button" class="btn btn-quiet btn-test" data-channel="ntfy">Test ntfy</button>
+          </div>
+          <div class="form-grid-2">
+            <input id="set-ntfy-server" type="url" placeholder="https://ntfy.sh" />
+            <input id="set-ntfy-topic" type="text" placeholder="my-secret-sentinel-topic" />
+          </div>
+        </div>
+
+        <div class="channel-block">
+          <div class="channel-head">
+            <h4>Telegram Bot <span class="mono-pill small">Inline Summarize button</span></h4>
+            <button type="button" class="btn btn-quiet btn-test" data-channel="telegram">Test Telegram</button>
+          </div>
+          <div class="form-grid-2">
+            <input id="set-tg-token" type="password" placeholder="Bot token from @BotFather" autocomplete="off" />
+            <input id="set-tg-chat" type="text" placeholder="Your numeric Chat ID" />
+          </div>
+        </div>
+
+        <div class="channel-block">
+          <div class="channel-head">
+            <h4>Discord Webhook <span class="mono-pill small">Color embeds</span></h4>
+            <button type="button" class="btn btn-quiet btn-test" data-channel="discord">Test Discord</button>
+          </div>
+          <input id="set-discord-hook" type="password" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+        </div>
+
+        <div class="channel-block">
+          <div class="channel-head">
+            <h4>AI Triage &amp; Summarizer</h4>
+            <span id="llm-keys-status" class="mono-pill small">Checking…</span>
+          </div>
+          <select id="set-llm-provider" class="select-control">
+            <option value="auto">Auto (use key from .env if present, else zero-key grounded mode)</option>
+            <option value="none">Always zero-key grounded mode</option>
+            <option value="gemini">Prefer Gemini API</option>
+            <option value="openai">Prefer OpenAI API</option>
+            <option value="anthropic">Prefer Anthropic Claude API</option>
+          </select>
+          <p class="channel-note">Optional API keys are loaded securely from environment variables (<code>GEMINI_API_KEY</code>, <code>OPENAI_API_KEY</code>, or <code>ANTHROPIC_API_KEY</code>).</p>
+        </div>
+
+        <div class="modal-actions">
+          <span id="settings-save-msg" class="save-msg"></span>
+          <button class="btn btn-primary" type="submit">Save Channels</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
