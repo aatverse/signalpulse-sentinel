@@ -578,15 +578,32 @@
         const orig = btn.textContent;
         btn.textContent = "Sending…";
         try {
+          // Auto-save current form values first so users never hit Failed (not_configured)
+          if (ch !== "web") {
+            await api("/api/settings", {
+              method: "PUT",
+              body: JSON.stringify({
+                push_min_severity: $("set-push-min").value,
+                ntfy_server: $("set-ntfy-server").value,
+                ntfy_topic: $("set-ntfy-topic").value,
+                telegram_bot_token: $("set-tg-token").value,
+                telegram_chat_id: $("set-tg-chat").value,
+                discord_webhook_url: $("set-discord-hook").value,
+                llm_provider: $("set-llm-provider").value,
+              }),
+            });
+            $("settings-save-msg").textContent = "Saved!";
+          }
           const r = await api("/api/notify/test", {
             method: "POST",
             body: JSON.stringify({ channel: ch }),
           });
           btn.textContent = r.ok ? "Sent ✓" : `Failed (${r.detail})`;
+          setTimeout(() => (btn.textContent = orig), r.ok ? 2800 : 6000);
         } catch (err) {
-          btn.textContent = "Error";
+          btn.textContent = `Error: ${err.message.slice(0, 40)}`;
+          setTimeout(() => (btn.textContent = orig), 6000);
         }
-        setTimeout(() => (btn.textContent = orig), 2600);
       });
     });
 

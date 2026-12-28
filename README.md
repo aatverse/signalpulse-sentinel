@@ -12,14 +12,22 @@ SignalPulse is a fast, low-latency news-monitoring agent built to catch breaking
 - **Click-to-Summarize (Zero-Hallucination):** Lazily fetches article text only when you click an alert. Works with **zero API keys** (grounded extractive summary) or auto-upgrades when you set `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY` in `.env`.
 - **Every Notification Channel Built In:**
   - Live Web Notification Center + Browser OS Notifications (SSE)
-  - **ntfy.sh** mobile push (urgent/default/low priority + tap-to-open link)
+  - **ntfy.sh** mobile push (UTF-8 JSON API, urgent/default/low priority + source link on tap)
   - **Telegram Bot** (instant push + inline **Summarize & Sources** button)
   - **Discord Webhook** (native Green / Yellow / Red embed sidebars)
 
 ## Quick Start
 
+### Windows (Silent Background Mode — Zero Black Window!)
+- **One-time setup:** Run `install_autostart.bat` (via double-click or `cmd`). It creates:
+  1. A silent **`SignalPulse`** shortcut on your **Desktop**
+  2. A silent auto-start entry so SignalPulse runs in the background every time Windows boots
+- **Manual silent launch:** Run `start_silent.vbs` (`wscript start_silent.vbs`) — opens `http://localhost:8080` with no console window and logs to `data\signalpulse.log`.
+- **Stop background server:** Run `stop_signalpulse.bat`.
+- **Visible console mode (debugging):** Run `start.bat`.
+
+### Mac / Linux
 ```bash
-cd sentinel-agent
 pip install -r requirements.txt
 cp .env.example .env   # optional — works out of the box with zero keys!
 ./start.sh
@@ -34,7 +42,7 @@ Click **Sources** in the top bar:
 
 ## Enabling Mobile Push
 Click **Channels** in the top bar:
-1. **Easiest (2 minutes):** Install the free `ntfy` app on your phone, subscribe to a private topic name, paste it into SignalPulse, and click **Test ntfy**.
+1. **Easiest (30 seconds):** Install the free **ntfy** app on your phone, subscribe to a private topic name, paste it into SignalPulse, and click **Test ntfy** (auto-saves before testing).
 2. **Telegram (click-to-summarize on phone):** Create a bot via `@BotFather`, enter the bot token + your numeric chat ID, and click **Test Telegram**.
 3. **Discord:** Paste a channel webhook URL and click **Test Discord**.
 
